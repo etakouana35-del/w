@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ets GOOD DAV NET — Générateur de BAT</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #f8fbff, #e3f2fd);
+    margin: 0; padding: 20px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header {
+    background: #0d47a1; color: white;
+    width: 100%; text-align: center;
+    padding: 16px 10px; border-radius: 8px;
+    font-size: 1.5rem; font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .card {
+    background: #fff;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 100%; max-width: 600px;
+  }
+  input[type="file"], input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  button {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin-top: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button:hover { background: #0d47a1; }
+  .success { color: green; margin-top: 10px; font-weight: bold; }
+  .error { color: red; margin-top: 10px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <header>Ets GOOD DAV NET — Générateur de BAT</header>
+
+  <div class="card">
+    <h2>Créer un fichier .BAT pour une plateforme HTML</h2>
+    <p>Choisis le fichier <strong>HTML principal</strong> de ta plateforme (ex: index.html)</p>
+
+    <input type="file" id="fileInput" accept=".html,.htm" />
+    <button onclick="creerBat()">Créer le fichier BAT</button>
+
+    <div id="message"></div>
+  </div>
+
+  <script>
+  async function creerBat() {
+    const input = document.getElementById("fileInput");
+    const msg = document.getElementById("message");
+
+    if (!input.files.length) {
+      msg.innerHTML = "<p class='error'>⚠️ Sélectionne d’abord un fichier HTML.</p>";
+      return;
+    }
+
+    const file = input.files[0];
+    const fileName = file.name;
+
+    // Code du fichier BAT
+    const batContent =
+`@echo off
+cd /d "%~dp0"
+start "" "%cd%\\${fileName}"
+exit`;
+
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: "lanceur.bat",
+        types: [{ description: "Fichier batch", accept: { "text/plain": [".bat"] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(batContent);
+      await writable.close();
+      msg.innerHTML = "<p class='success'>✅ Fichier BAT créé avec succès !</p>";
+    } catch (err) {
+      msg.innerHTML = "<p class='error'>❌ Erreur ou opération annulée.</p>";
+    }
+  }
+  </script>
+</body>
+</html>
